@@ -301,35 +301,39 @@ export function HomeView({
         )}
       </section>
 
-      {/* Team & Architecture guide section */}
+      {/* Ecosystem guides section */}
       <section className="mx-auto max-w-[1280px] px-4 pt-20 sm:px-8">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h2 className="font-display text-[24px] font-bold tracking-tight text-[var(--tx)] sm:text-[28px]">
-              Team & architecture
+              Core guides
             </h2>
-            <p className="mt-2 text-[15px] text-[var(--mut)]">
-              Meet the people behind fourtexec and review how our repositories are
-              structured and maintained.
+            <p className="mt-2 max-w-[62ch] text-[15px] text-[var(--mut)]">
+              Cross-project engineering references covering team conventions, security
+              boundaries, and troubleshooting across the entire fourtexec stack.
             </p>
           </div>
         </div>
 
-        <div className="mt-8 grid gap-4">
+        <div className="mt-8 grid gap-4 md:grid-cols-3">
           {guides.map((guide) => (
             <article
               key={guide.slug}
-              className="flex flex-col justify-between gap-6 rounded-[18px] border border-[var(--line)] bg-[var(--panel)] p-6 transition-colors hover:border-[var(--line2)] sm:flex-row sm:items-center sm:p-8"
+              className="flex flex-col justify-between rounded-[18px] border border-[var(--line)] bg-[var(--panel)] p-6 transition-colors hover:border-[var(--line2)] sm:p-7"
             >
-              <div className="max-w-[66ch]">
-                <div className="flex items-center gap-3 text-xs">
+              <div>
+                <div className="flex items-center justify-between gap-3 text-xs">
                   <span className="font-display text-[var(--dim)] tabular-nums">
                     {guide.index}
                   </span>
-                  <span aria-hidden="true" className="text-[var(--dim)]">·</span>
-                  <span className="text-[var(--mut)]">{guide.subtitle}</span>
+                  <span className="font-code text-[var(--dim)] tabular-nums">
+                    {guide.sections.length} sections
+                  </span>
                 </div>
-                <h3 className="font-display mt-3 text-[22px] font-bold text-[var(--tx)]">
+                <p className="mt-3 text-xs font-medium text-[var(--mut)]">
+                  {guide.subtitle}
+                </p>
+                <h3 className="font-display mt-2 text-[20px] font-bold leading-snug text-[var(--tx)]">
                   <a
                     href={buildHashRoute({ view: 'guide', slug: guide.slug })}
                     onClick={(e) =>
@@ -340,20 +344,20 @@ export function HomeView({
                     {guide.title}
                   </a>
                 </h3>
-                <p className="mt-2.5 text-[14.5px] leading-6 text-[var(--mut)]">
+                <p className="mt-2.5 text-[14px] leading-6 text-[var(--mut)]">
                   {guide.summary}
                 </p>
               </div>
 
-              <div className="shrink-0">
+              <div className="mt-6 border-t border-[var(--line)] pt-4">
                 <a
                   href={buildHashRoute({ view: 'guide', slug: guide.slug })}
                   onClick={(e) =>
                     handleRouteLink(e, { view: 'guide', slug: guide.slug })
                   }
-                  className="inline-flex h-11 items-center gap-2 rounded-full border border-[var(--line2)] px-5 text-sm font-semibold text-[var(--tx)] whitespace-nowrap transition-colors hover:bg-[var(--panel2)]"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--tx)] whitespace-nowrap transition-opacity hover:opacity-80"
                 >
-                  <span>Open guide</span>
+                  <span>Read guide</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </a>
               </div>

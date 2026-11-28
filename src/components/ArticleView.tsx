@@ -205,9 +205,41 @@ export function ArticleView({
                     <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                   </a>
                 )}
+
+                <span className="font-code text-xs text-[var(--dim)] tabular-nums sm:ml-1">
+                  {sections.length} sections
+                </span>
               </div>
             )}
+
+            {!project && (
+              <p className="mt-4 font-code text-xs text-[var(--dim)] tabular-nums">
+                {sections.length} sections
+              </p>
+            )}
           </header>
+
+          {/* Compact mobile/tablet On This Page navigation */}
+          {sections.length > 0 && (
+            <details className="mt-6 rounded-[14px] border border-[var(--line)] bg-[var(--panel)] p-4 xl:hidden">
+              <summary className="cursor-pointer text-xs font-semibold tracking-wide text-[var(--tx)]">
+                On this page ({sections.length} sections)
+              </summary>
+              <ul className="mt-3 grid gap-1.5 border-t border-[var(--line)] pt-3 text-sm sm:grid-cols-2">
+                {sections.map((section) => (
+                  <li key={section.id}>
+                    <button
+                      type="button"
+                      onClick={() => jumpToSection(section.id)}
+                      className="text-left text-[var(--mut)] transition-colors hover:text-[var(--tx)]"
+                    >
+                      {section.title}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
 
           {/* Project quick install and specifications */}
           {project && (
@@ -242,9 +274,27 @@ export function ArticleView({
 
           {/* Main documentation sections */}
           <div className="mt-10 space-y-10">
-            {sections.map((section) => (
-              <DocSectionRenderer key={section.id} section={section} />
-            ))}
+            {sections.map((section) => {
+              const sectionUrl =
+                route.view === 'project'
+                  ? buildHashRoute({
+                      view: 'project',
+                      slug: route.slug,
+                      anchor: section.id,
+                    })
+                  : buildHashRoute({
+                      view: 'guide',
+                      slug: route.slug,
+                      anchor: section.id,
+                    });
+              return (
+                <DocSectionRenderer
+                  key={section.id}
+                  section={section}
+                  sectionUrl={sectionUrl}
+                />
+              );
+            })}
           </div>
 
           {/* Previous / Next document navigation */}
@@ -291,8 +341,8 @@ export function ArticleView({
         </article>
 
         {/* Right sticky Table of Contents */}
-        <aside className="hidden w-[210px] shrink-0 xl:block">
-          <div className="sticky top-24">
+        <aside className="hidden w-[220px] shrink-0 xl:block">
+          <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2">
             <p className="text-xs font-semibold tracking-wide text-[var(--dim)]">
               On this page
             </p>
@@ -304,7 +354,7 @@ export function ArticleView({
                     <button
                       type="button"
                       onClick={() => jumpToSection(section.id)}
-                      className={`text-left transition-colors ${
+                      className={`text-left leading-5 transition-colors ${
                         isActive
                           ? 'font-semibold text-[var(--tx)]'
                           : 'text-[var(--mut)] hover:text-[var(--tx)]'

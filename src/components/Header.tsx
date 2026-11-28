@@ -22,7 +22,7 @@ export function Header({
 }: HeaderProps) {
   const isOverview = route.view === 'home';
   const isProject = route.view === 'project';
-  const isTeamGuide = route.view === 'guide' && route.slug === 'team-conventions';
+  const isGuide = route.view === 'guide';
 
   const handleNavClick = (
     event: React.MouseEvent<HTMLAnchorElement>,
@@ -96,12 +96,12 @@ export function Header({
               handleNavClick(e, { view: 'guide', slug: 'team-conventions' })
             }
             className={`text-sm font-medium whitespace-nowrap shrink-0 transition-colors ${
-              isTeamGuide
+              isGuide
                 ? 'text-[var(--tx)] underline underline-offset-8 decoration-[var(--tx)]'
                 : 'text-[var(--mut)] hover:text-[var(--tx)]'
             }`}
           >
-            Team
+            Guides
           </a>
           <a
             href="https://github.com/fourtexec"

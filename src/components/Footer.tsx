@@ -60,6 +60,28 @@ export function Footer({ theme, onNavigate }: FooterProps) {
                   Team & Architecture
                 </a>
               </li>
+              <li>
+                <a
+                  href={buildHashRoute({ view: 'guide', slug: 'security-privacy' })}
+                  onClick={(e) =>
+                    go(e, { view: 'guide', slug: 'security-privacy' })
+                  }
+                  className="transition-colors hover:text-[var(--tx)]"
+                >
+                  Security & Trust Model
+                </a>
+              </li>
+              <li>
+                <a
+                  href={buildHashRoute({ view: 'guide', slug: 'troubleshooting-faq' })}
+                  onClick={(e) =>
+                    go(e, { view: 'guide', slug: 'troubleshooting-faq' })
+                  }
+                  className="transition-colors hover:text-[var(--tx)]"
+                >
+                  Troubleshooting & FAQ
+                </a>
+              </li>
             </ul>
           </div>
 

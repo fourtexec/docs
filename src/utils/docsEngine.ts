@@ -147,6 +147,18 @@ export function searchDocumentation(
       snippet = project.quickInstall.code.split('\n')[0];
     }
 
+    const specMatch = project.specs.find(
+      (spec) =>
+        spec.key.toLowerCase().includes(query) ||
+        spec.value.toLowerCase().includes(query)
+    );
+    if (specMatch) {
+      score += 18;
+      if (snippet === project.summary) {
+        snippet = `${specMatch.key}: ${specMatch.value}`;
+      }
+    }
+
     for (const section of project.sections) {
       const titleMatch = section.title.toLowerCase().includes(query);
       const paraMatch = section.paragraphs.find((p) =>
@@ -155,11 +167,35 @@ export function searchDocumentation(
       const bulletMatch = section.bullets?.find((b) =>
         b.toLowerCase().includes(query)
       );
-      const codeMatch = section.codeBlocks?.find((c) =>
-        c.code.toLowerCase().includes(query)
+      const codeMatch = section.codeBlocks?.find(
+        (c) =>
+          c.code.toLowerCase().includes(query) ||
+          c.label.toLowerCase().includes(query)
+      );
+      const tableRowMatch = section.table?.rows.find((row) =>
+        row.some((cell) => cell.toLowerCase().includes(query))
+      );
+      const noteMatch =
+        section.note &&
+        (section.note.title.toLowerCase().includes(query) ||
+          section.note.body.toLowerCase().includes(query))
+          ? section.note
+          : undefined;
+      const faqMatch = section.faqs?.find(
+        (f) =>
+          f.question.toLowerCase().includes(query) ||
+          f.answer.toLowerCase().includes(query)
       );
 
-      if (titleMatch || paraMatch || bulletMatch || codeMatch) {
+      if (
+        titleMatch ||
+        paraMatch ||
+        bulletMatch ||
+        codeMatch ||
+        tableRowMatch ||
+        noteMatch ||
+        faqMatch
+      ) {
         score += titleMatch ? 30 : 15;
         if (!anchor) {
           anchor = section.id;
@@ -168,8 +204,16 @@ export function searchDocumentation(
           snippet = paraMatch;
         } else if (bulletMatch) {
           snippet = bulletMatch;
+        } else if (tableRowMatch) {
+          snippet = tableRowMatch.join(' — ');
+        } else if (faqMatch) {
+          snippet = `${faqMatch.question}: ${faqMatch.answer}`;
+        } else if (noteMatch) {
+          snippet = `${noteMatch.title}: ${noteMatch.body}`;
         } else if (codeMatch) {
-          snippet = codeMatch.code.split('\n')[0];
+          snippet = codeMatch.code
+            .split('\n')
+            .find((line) => line.toLowerCase().includes(query)) || codeMatch.code.split('\n')[0];
         }
       }
     }
@@ -205,19 +249,56 @@ export function searchDocumentation(
       const paraMatch = section.paragraphs.find((p) =>
         p.toLowerCase().includes(query)
       );
-      const codeMatch = section.codeBlocks?.find((c) =>
-        c.code.toLowerCase().includes(query)
+      const bulletMatch = section.bullets?.find((b) =>
+        b.toLowerCase().includes(query)
+      );
+      const codeMatch = section.codeBlocks?.find(
+        (c) =>
+          c.code.toLowerCase().includes(query) ||
+          c.label.toLowerCase().includes(query)
+      );
+      const tableRowMatch = section.table?.rows.find((row) =>
+        row.some((cell) => cell.toLowerCase().includes(query))
+      );
+      const noteMatch =
+        section.note &&
+        (section.note.title.toLowerCase().includes(query) ||
+          section.note.body.toLowerCase().includes(query))
+          ? section.note
+          : undefined;
+      const faqMatch = section.faqs?.find(
+        (f) =>
+          f.question.toLowerCase().includes(query) ||
+          f.answer.toLowerCase().includes(query)
       );
 
-      if (titleMatch || paraMatch || codeMatch) {
+      if (
+        titleMatch ||
+        paraMatch ||
+        bulletMatch ||
+        codeMatch ||
+        tableRowMatch ||
+        noteMatch ||
+        faqMatch
+      ) {
         score += titleMatch ? 28 : 14;
         if (!anchor) {
           anchor = section.id;
         }
         if (paraMatch) {
           snippet = paraMatch;
+        } else if (bulletMatch) {
+          snippet = bulletMatch;
+        } else if (tableRowMatch) {
+          snippet = tableRowMatch.join(' — ');
+        } else if (faqMatch) {
+          snippet = `${faqMatch.question}: ${faqMatch.answer}`;
+        } else if (noteMatch) {
+          snippet = `${noteMatch.title}: ${noteMatch.body}`;
         } else if (codeMatch) {
-          snippet = codeMatch.code.split('\n')[0];
+          snippet = codeMatch.code
+            .split('\n')
+            .find((line) => line.toLowerCase().includes(query)) || codeMatch.code.split('\n')[0];
         }
       }
     }

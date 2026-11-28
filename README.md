@@ -19,30 +19,21 @@ npm run lint
 npm run build
 ```
 
-The production static site is generated in `dist/` using relative asset paths (`base: './'`) and hash routing (`#/...`), so it works at both root custom domains (`docs.fourtexec.site`) and repository subpaths (`fourtexec.github.io/docs/`).
+The production static site is generated in `dist/` and copied directly into the repository root (`index.html`, `404.html`, `.nojekyll`, `dlogo.png`, `logo.png`, and `assets/`) using relative asset paths (`base: './'`) and hash routing (`#/...`).
 
 ## Push Directly to GitHub Pages
 
-### Option A: Use the Pre-Built `docs/` Files Immediately (Zero Build Required)
+### Option A: Publish Directly from Repository Root (Zero Build Required)
 
-The compiled static site is already built inside `docs/` (`docs/index.html`, `docs/404.html`, `docs/.nojekyll`, and `docs/assets/`).
+The repository root already contains the compiled static webpage (`index.html`, `404.html`, `.nojekyll`, `dlogo.png`, `logo.png`, and `assets/`).
 
-- **Copy straight into a Pages repo**: copy the contents of `docs/` directly into the root of your GitHub Pages repository (for example branch `ghpages` or `gh-pages`) and push — it works immediately with no Node.js or build step.
-- **Serve from `/docs` on `main`**: push this entire repository to GitHub, open **Settings -> Pages -> Build and deployment**, choose **Deploy from a branch**, and select `main` + `/docs`.
+1. Push this repository to GitHub (for example on `main` or `ghpages`).
+2. In your GitHub repository go to **Settings -> Pages -> Build and deployment**, choose **Deploy from a branch**, and select your branch + **`/ (root)`**.
 
 ### Option B: GitHub Actions (Automatic Rebuild on Push)
 
-1. Push this repository to GitHub on the `main` branch:
-   ```bash
-   git init
-   git add .
-   git commit -m "Initial fourtexec docs"
-   git branch -M main
-   git remote add origin https://github.com/fourtexec/docs.git
-   git push -u origin main
-   ```
-2. In your GitHub repository go to **Settings -> Pages -> Build and deployment** and set **Source** to **GitHub Actions**.
-3. The bundled `.github/workflows/deploy.yml` workflow builds and publishes automatically on every push to `main` (or `ghpages`).
+1. Push this repository to GitHub on the `main` branch.
+2. In **Settings -> Pages -> Build and deployment**, set **Source** to **GitHub Actions** (uses `.github/workflows/deploy.yml`).
 
 ### Option C: Direct `gh-pages` Branch Push
 
@@ -50,7 +41,7 @@ The compiled static site is already built inside `docs/` (`docs/index.html`, `do
 npm run deploy
 ```
 
-This rebuilds `dist/` and `docs/` and pushes `dist/` straight to the `gh-pages` branch.
+This rebuilds the site (updating both `dist/` and the root static files) and pushes `dist/` to the `gh-pages` branch.
 
 ### Custom Domain (`docs.fourtexec.site`)
 

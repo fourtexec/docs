@@ -17,6 +17,11 @@ export interface SpecRow {
   notes?: string;
 }
 
+export interface FaqItem {
+  question: string;
+  answer: string;
+}
+
 export interface DocSection {
   id: string;
   title: string;
@@ -30,7 +35,9 @@ export interface DocSection {
   note?: {
     title: string;
     body: string;
+    tone?: 'info' | 'warning';
   };
+  faqs?: FaqItem[];
 }
 
 export interface ProjectDoc {

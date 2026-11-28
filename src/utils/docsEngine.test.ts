@@ -8,6 +8,8 @@ import {
   parseHashRoute,
   searchDocumentation,
 } from './docsEngine';
+import { GUIDES } from '../data/guides';
+import { PROJECTS } from '../data/projects';
 import type { GuideDoc, ProjectDoc } from '../types/docs';
 
 const sampleProjects: ProjectDoc[] = [
@@ -37,6 +39,16 @@ const sampleProjects: ProjectDoc[] = [
         id: 'build',
         title: 'Building from source',
         paragraphs: ['Compile with cargo build --release for optimal startup latency.'],
+        table: {
+          headers: ['Flag', 'Meaning'],
+          rows: [['--no-chsh', 'Install binary without modifying login shell']],
+        },
+        faqs: [
+          {
+            question: 'How do I disable session directory restore?',
+            answer: 'Set NASH_RESTORE_DIR=0 inside ~/.nashrc.',
+          },
+        ],
       },
     ],
   },
@@ -66,6 +78,10 @@ const sampleProjects: ProjectDoc[] = [
         id: 'liquid-glass',
         title: 'Liquid Glass engine',
         paragraphs: ['Optional refraction layer powered by AndroidLiquidGlass.'],
+        note: {
+          title: 'Telemetry scrubbing',
+          body: 'AnalyticsSanitizer strips student_id and JWTs before dispatch.',
+        },
       },
     ],
   },
@@ -73,16 +89,16 @@ const sampleProjects: ProjectDoc[] = [
 
 const sampleGuides: GuideDoc[] = [
   {
-    slug: 'github-pages',
+    slug: 'team-conventions',
     index: '01',
-    title: 'Push to GitHub Pages',
-    subtitle: 'Static deployment',
-    summary: 'Publish the documentation site directly via GitHub Actions or gh-pages.',
+    title: 'Team & Architecture',
+    subtitle: 'Engineering standards',
+    summary: 'How fourtexec builds and ships open-source software.',
     sections: [
       {
-        id: 'workflow',
-        title: 'Automated Actions workflow',
-        paragraphs: ['Push to main to publish dist/ via deploy-pages.'],
+        id: 'roster',
+        title: 'Team roster',
+        paragraphs: ['Independent team publishing software under github.com/fourtexec.'],
       },
     ],
   },
@@ -101,10 +117,10 @@ test('parseHashRoute handles home, project, guide, and section anchors', () => {
     slug: 'nash',
     anchor: 'build',
   });
-  assert.deepEqual(parseHashRoute('#/guide/github-pages::workflow'), {
+  assert.deepEqual(parseHashRoute('#/guide/team-conventions::roster'), {
     view: 'guide',
-    slug: 'github-pages',
-    anchor: 'workflow',
+    slug: 'team-conventions',
+    anchor: 'roster',
   });
 });
 
@@ -113,7 +129,7 @@ test('buildHashRoute round-trips cleanly with parseHashRoute', () => {
     { view: 'home' as const },
     { view: 'project' as const, slug: 'meshfoss', anchor: undefined },
     { view: 'project' as const, slug: 'meshfoss', anchor: 'liquid-glass' },
-    { view: 'guide' as const, slug: 'github-pages', anchor: 'workflow' },
+    { view: 'guide' as const, slug: 'team-conventions', anchor: 'roster' },
   ];
 
   for (const route of routes) {
@@ -139,24 +155,29 @@ test('getCategoryCounts computes accurate totals', () => {
   assert.equal(counts['desktop-infra'], 0);
 });
 
-test('searchDocumentation ranks exact matches first and indexes section content', () => {
+test('searchDocumentation ranks exact matches and indexes tables, notes, specs, and FAQs', () => {
   const exact = searchDocumentation(sampleProjects, sampleGuides, 'nash');
   assert.equal(exact.length, 1);
   assert.equal(exact[0].route.view, 'project');
-  if (exact[0].route.view === 'project') {
-    assert.equal(exact[0].route.slug, 'nash');
+
+  const tableMatch = searchDocumentation(sampleProjects, sampleGuides, '--no-chsh');
+  assert.equal(tableMatch.length, 1);
+  assert.equal(tableMatch[0].route.view, 'project');
+  if (tableMatch[0].route.view === 'project') {
+    assert.equal(tableMatch[0].route.slug, 'nash');
+    assert.equal(tableMatch[0].route.anchor, 'build');
   }
 
-  const sectionMatch = searchDocumentation(sampleProjects, sampleGuides, 'refraction');
-  assert.equal(sectionMatch.length, 1);
-  if (sectionMatch[0].route.view === 'project') {
-    assert.equal(sectionMatch[0].route.slug, 'meshfoss');
-    assert.equal(sectionMatch[0].route.anchor, 'liquid-glass');
-  }
+  const faqMatch = searchDocumentation(sampleProjects, sampleGuides, 'NASH_RESTORE_DIR');
+  assert.equal(faqMatch.length, 1);
+  assert.equal(faqMatch[0].route.view, 'project');
 
-  const guideMatch = searchDocumentation(sampleProjects, sampleGuides, 'github pages');
-  assert.equal(guideMatch.length, 1);
-  assert.equal(guideMatch[0].kind, 'guide');
+  const noteMatch = searchDocumentation(sampleProjects, sampleGuides, 'AnalyticsSanitizer');
+  assert.equal(noteMatch.length, 1);
+  if (noteMatch[0].route.view === 'project') {
+    assert.equal(noteMatch[0].route.slug, 'meshfoss');
+    assert.equal(noteMatch[0].route.anchor, 'liquid-glass');
+  }
 });
 
 test('getAdjacentDocItems returns valid previous and next links across projects and guides', () => {
@@ -172,12 +193,58 @@ test('getAdjacentDocItems returns valid previous and next links across projects 
     slug: 'meshfoss',
   });
   assert.equal(middle.prev?.title, 'nash');
-  assert.equal(middle.next?.title, 'Push to GitHub Pages');
+  assert.equal(middle.next?.title, 'Team & Architecture');
 
   const last = getAdjacentDocItems(sampleProjects, sampleGuides, {
     view: 'guide',
-    slug: 'github-pages',
+    slug: 'team-conventions',
   });
   assert.equal(last.prev?.title, 'MESHFOSS');
   assert.equal(last.next, null);
+});
+
+test('live documentation corpus has complete depth, unique IDs, no removed items, and zero emojis', () => {
+  assert.equal(PROJECTS.length, 10);
+  assert.equal(GUIDES.length, 3);
+
+  const projectSlugs = new Set<string>();
+  for (const project of PROJECTS) {
+    assert.ok(!projectSlugs.has(project.slug), `Duplicate project slug: ${project.slug}`);
+    projectSlugs.add(project.slug);
+    assert.ok(project.sections.length >= 3, `${project.name} should have full multi-section docs`);
+    assert.ok(project.specs.length >= 5, `${project.name} should have detailed specs`);
+    assert.notEqual(project.slug, 'fourtexec-web');
+
+    const sectionIds = new Set<string>();
+    for (const section of project.sections) {
+      assert.ok(!sectionIds.has(section.id), `Duplicate section id ${section.id} in ${project.slug}`);
+      sectionIds.add(section.id);
+    }
+  }
+
+  const guideSlugs = new Set<string>();
+  for (const guide of GUIDES) {
+    assert.ok(!guideSlugs.has(guide.slug), `Duplicate guide slug: ${guide.slug}`);
+    guideSlugs.add(guide.slug);
+    assert.notEqual(guide.slug, 'github-pages');
+    assert.ok(guide.sections.length >= 3, `${guide.title} should have >= 3 sections`);
+  }
+
+  // Verify deep search finds real technical flags and endpoints across the live corpus
+  const shodanHit = searchDocumentation(PROJECTS, GUIDES, 'SHDN_COOKIE');
+  assert.ok(shodanHit.some((r) => r.route.view === 'project' && r.route.slug === 'shodan-mcp'));
+
+  const reavenHit = searchDocumentation(PROJECTS, GUIDES, '--acme-domain');
+  assert.ok(reavenHit.some((r) => r.route.view === 'project' && r.route.slug === 'reaven'));
+
+  const newtellerHit = searchDocumentation(PROJECTS, GUIDES, 'newteller-ctl');
+  assert.ok(newtellerHit.some((r) => r.route.view === 'project' && r.route.slug === 'newteller'));
+
+  const uxaoroHit = searchDocumentation(PROJECTS, GUIDES, 'PBKDF2-HMAC-SHA256');
+  assert.ok(uxaoroHit.some((r) => r.route.view === 'project' && r.route.slug === 'uxaoro'));
+
+  // Enforce zero emojis across the entire serialized documentation corpus
+  const serialized = JSON.stringify({ PROJECTS, GUIDES });
+  const emojiPattern = /\p{Extended_Pictographic}/u;
+  assert.equal(emojiPattern.test(serialized), false, 'Documentation corpus must not contain emojis');
 });
